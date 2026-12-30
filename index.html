@@ -1,0 +1,912 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Bay Area Pizza House</title>
+  <style>
+    :root {
+      --brand-green: #145a1e;
+      --brand-green-dark: #0e4316;
+      --brand-green-soft: #eaf4ec;
+      --brand-red: #c81e1e;
+      --bg-page: #ffffff;
+      --bg-soft: #f6f8f6;
+      --text-main: #222222;
+      --text-muted: #555555;
+      --border-light: #e6e6e6;
+      --radius-card: 14px;
+      --shadow-card: 0 6px 20px rgba(0, 0, 0, 0.08);
+    }
+
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      color: var(--text-main);
+      background: var(--bg-page);
+      line-height: 1.55;
+    }
+
+    :focus-visible {
+      outline: 3px solid var(--brand-green);
+      outline-offset: 2px;
+    }
+
+    .sr-only {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      padding: 0;
+      margin: -1px;
+      overflow: hidden;
+      clip: rect(0, 0, 0, 0);
+      white-space: nowrap;
+      border: 0;
+    }
+
+    .top-bar {
+      background: var(--brand-green);
+      color: #fff;
+      text-align: center;
+      padding: 8px 16px;
+      font-size: 13px;
+      font-weight: 600;
+      letter-spacing: 0.2px;
+    }
+
+    header {
+      position: sticky;
+      top: 0;
+      z-index: 200;
+      background: rgba(255, 255, 255, 0.97);
+      backdrop-filter: blur(8px);
+      border-bottom: 1px solid var(--border-light);
+    }
+    .header-inner {
+      max-width: 1240px;
+      margin: 0 auto;
+      padding: 10px 24px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      flex-wrap: wrap;
+    }
+    .logo-badge {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      border: 3px solid var(--brand-green);
+      border-radius: 999px;
+      padding: 6px 16px;
+      cursor: pointer;
+      background: #fff;
+    }
+    .logo-badge .brand-main { color: var(--brand-red); font-weight: 900; font-size: 14px; text-transform: uppercase; line-height: 1.05; }
+    .logo-badge .brand-sub { color: var(--brand-green); font-weight: 800; font-size: 10px; text-transform: uppercase; }
+    .logo-badge .brand-tag { color: #333; font-size: 7px; font-style: italic; }
+
+    .nav-links { display: flex; align-items: center; gap: 20px; list-style: none; flex-wrap: wrap; }
+    .nav-links button {
+      background: none;
+      border: none;
+      border-bottom: 2px solid transparent;
+      font-size: 15px;
+      font-weight: 500;
+      color: var(--text-main);
+      cursor: pointer;
+      padding: 4px 2px;
+      transition: color 0.15s ease, border-color 0.15s ease;
+    }
+    .nav-links button:hover,
+    .nav-links button.active {
+      color: var(--brand-green);
+      font-weight: 700;
+      border-bottom-color: var(--brand-green);
+    }
+
+    .bag-btn {
+      background: var(--brand-green);
+      color: #fff;
+      border: none;
+      padding: 9px 18px;
+      border-radius: 999px;
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      transition: background 0.15s ease, transform 0.1s ease;
+    }
+    .bag-btn:hover { background: var(--brand-green-dark); }
+    .bag-btn:active { transform: scale(0.98); }
+
+    .page-view { display: none; }
+    .page-view.active { display: block; animation: fadeIn 0.2s ease; }
+    @keyframes fadeIn { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: none; } }
+
+    /* Hero & Home */
+    .hero {
+      min-height: 440px;
+      background: linear-gradient(rgba(0,0,0,0.5), rgba(0,0,0,0.55)), url("pizza04.jpg") center/cover no-repeat;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      color: #fff;
+      padding: 48px 20px;
+    }
+    .hero h1 { font-size: clamp(30px, 5vw, 52px); margin-bottom: 12px; }
+    .hero p { font-size: 18px; margin-bottom: 24px; color: #f3f3f3; max-width: 680px; }
+
+    .btn-white {
+      display: inline-block;
+      background: #fff;
+      color: var(--brand-green);
+      text-decoration: none;
+      border: none;
+      padding: 12px 26px;
+      border-radius: 999px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .btn-white:hover { background: #f3f6f3; }
+
+    .btn-green {
+      display: inline-block;
+      background: var(--brand-green);
+      color: #fff;
+      text-decoration: none;
+      border: none;
+      padding: 11px 24px;
+      border-radius: 999px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .btn-green:hover { background: var(--brand-green-dark); }
+
+    .wrap { max-width: 1160px; margin: 0 auto; padding: 48px 20px; }
+    .split-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 36px; align-items: center; margin-bottom: 40px; }
+    .split-photo { width: 100%; height: 320px; object-fit: cover; border-radius: var(--radius-card); box-shadow: var(--shadow-card); }
+
+    .feature-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 24px; }
+    .feature-tile { position: relative; min-height: 280px; border-radius: var(--radius-card); overflow: hidden; display: flex; align-items: center; justify-content: center; text-align: center; color: #fff; }
+    .feature-tile img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; filter: brightness(0.5); }
+    .feature-overlay { position: relative; z-index: 2; padding: 24px; }
+    .feature-overlay h2 { font-size: 28px; margin-bottom: 8px; }
+    .feature-overlay p { margin-bottom: 16px; }
+
+    /* Subpage Banners */
+    .banner { background: var(--brand-green); color: #fff; text-align: center; padding: 44px 20px; }
+    .banner.catering-bg { background: linear-gradient(rgba(0,0,0,0.55), rgba(0,0,0,0.55)), url("pizza06.jpg") center/cover no-repeat; padding: 66px 20px; }
+    .banner h1 { font-size: clamp(30px, 4vw, 42px); margin-bottom: 8px; }
+
+    /* Menu Controls */
+    .menu-toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 12px;
+    }
+    .filter-pills { display: flex; flex-wrap: wrap; gap: 8px; }
+    .filter-pill {
+      padding: 8px 16px;
+      border-radius: 999px;
+      border: 1.5px solid var(--brand-green);
+      background: #fff;
+      color: var(--brand-green);
+      font-weight: 600;
+      font-size: 14px;
+      cursor: pointer;
+    }
+    .filter-pill.active, .filter-pill:hover {
+      background: var(--brand-green);
+      color: #fff;
+    }
+    .menu-search {
+      min-width: 240px;
+      padding: 9px 14px;
+      border: 1.5px solid #ccc;
+      border-radius: 999px;
+      font-size: 14px;
+    }
+
+    h2.cat-title { font-size: 26px; color: var(--brand-green); border-bottom: 2px solid var(--border-light); padding-bottom: 8px; margin: 28px 0 20px; }
+    .menu-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 22px; }
+    .menu-card {
+      background: #fff;
+      border: 1px solid var(--border-light);
+      border-radius: var(--radius-card);
+      overflow: hidden;
+      box-shadow: var(--shadow-card);
+      display: flex;
+      flex-direction: column;
+      transition: transform 0.15s ease;
+    }
+    .menu-card:hover { transform: translateY(-2px); }
+    .menu-card img { width: 100%; height: 180px; object-fit: cover; }
+    .menu-card .info { padding: 18px; flex: 1; display: flex; flex-direction: column; justify-content: space-between; }
+    .menu-card h3 { font-size: 19px; margin-bottom: 6px; }
+    .menu-card p { font-size: 14px; color: var(--text-muted); margin-bottom: 12px; }
+    .price-row { display: flex; justify-content: space-between; align-items: center; font-weight: 700; }
+    .add-btn { background: var(--brand-green); color: #fff; border: none; padding: 8px 15px; border-radius: 999px; cursor: pointer; font-weight: 600; }
+    .add-btn:hover { background: var(--brand-green-dark); }
+    .empty-menu { color: var(--text-muted); padding: 24px 0; font-style: italic; }
+
+    /* Catering */
+    .pkg-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 24px; margin-bottom: 40px; }
+    .pkg-card { border: 1px solid var(--border-light); border-radius: var(--radius-card); padding: 24px; box-shadow: var(--shadow-card); }
+    .pkg-card h3 { color: var(--brand-green); font-size: 22px; margin-bottom: 8px; }
+    .pkg-card ul { margin: 12px 0 0 18px; color: #444; }
+
+    /* Gift Cards & Contact */
+    .two-col { display: grid; grid-template-columns: 1fr 1fr; gap: 36px; align-items: start; }
+    .gift-preview { background: #fff; border-radius: var(--radius-card); padding: 24px; text-align: center; box-shadow: var(--shadow-card); border: 2px solid var(--brand-green); }
+    .gift-preview img { width: 100%; max-width: 230px; border-radius: 10px; margin-bottom: 12px; }
+    .amounts { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; margin: 14px 0; }
+    .amt-btn { padding: 10px 18px; border: 2px solid var(--brand-green); background: #fff; color: var(--brand-green); border-radius: 999px; font-weight: 700; cursor: pointer; }
+    .amt-btn.selected { background: var(--brand-green); color: #fff; }
+    .custom-amt { width: 110px; padding: 9px 12px; border: 1.5px solid #ccc; border-radius: 999px; font-size: 14px; }
+
+    .box-form { background: var(--bg-soft); border-radius: var(--radius-card); padding: 28px; border: 1px solid var(--border-light); }
+    .box-form input, .box-form textarea {
+      width: 100%;
+      padding: 12px;
+      margin-bottom: 12px;
+      border: 1px solid #ccc;
+      border-radius: 8px;
+      font-size: 15px;
+      background: #fff;
+      font-family: inherit;
+    }
+    .status-msg { margin-top: 10px; color: var(--brand-green); font-weight: 600; min-height: 20px; }
+
+    /* Bag Drawer */
+    .drawer-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.45);
+      z-index: 400;
+      display: none;
+    }
+    .drawer-backdrop.open { display: block; }
+    .bag-drawer {
+      position: fixed;
+      top: 0;
+      right: -420px;
+      width: min(400px, 100vw);
+      height: 100vh;
+      background: #fff;
+      z-index: 500;
+      box-shadow: -8px 0 30px rgba(0,0,0,0.18);
+      display: flex;
+      flex-direction: column;
+      transition: right 0.22s ease;
+    }
+    .bag-drawer.open { right: 0; }
+    .drawer-header {
+      padding: 18px 20px;
+      border-bottom: 1px solid var(--border-light);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .drawer-close {
+      background: var(--bg-soft);
+      border: 1px solid var(--border-light);
+      border-radius: 999px;
+      padding: 6px 12px;
+      cursor: pointer;
+      font-weight: 600;
+    }
+    .drawer-body { padding: 16px 20px; flex: 1; overflow-y: auto; }
+    .bag-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      padding: 12px 0;
+      border-bottom: 1px solid var(--border-light);
+    }
+    .qty-controls { display: inline-flex; align-items: center; gap: 6px; margin-top: 6px; }
+    .qty-btn {
+      width: 26px;
+      height: 26px;
+      border-radius: 999px;
+      border: 1px solid var(--brand-green);
+      background: #fff;
+      color: var(--brand-green);
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .drawer-footer {
+      padding: 18px 20px;
+      border-top: 1px solid var(--border-light);
+      background: var(--bg-soft);
+    }
+
+    /* Toast */
+    .toast {
+      position: fixed;
+      bottom: 24px;
+      left: 50%;
+      transform: translateX(-50%) translateY(20px);
+      background: var(--brand-green-dark);
+      color: #fff;
+      padding: 10px 20px;
+      border-radius: 999px;
+      font-size: 14px;
+      font-weight: 600;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.2s ease, transform 0.2s ease;
+      z-index: 600;
+    }
+    .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+    footer { background: #181818; color: #dcdcdc; text-align: center; padding: 36px 18px; margin-top: 48px; }
+    footer button { background: none; border: none; color: #8ce097; cursor: pointer; font-size: 14px; margin: 0 8px; text-decoration: underline; }
+
+    @media (max-width: 760px) {
+      .split-grid, .feature-grid, .two-col { grid-template-columns: 1fr; }
+      .menu-search { width: 100%; }
+    }
+  </style>
+</head>
+<body>
+  <div class="top-bar">Home of the Curry Pizza®</div>
+
+  <header>
+    <div class="header-inner">
+      <button type="button" class="logo-badge" data-page="home" aria-label="Bay Area Pizza House Home">
+        <span class="brand-main">Bay Area</span>
+        <span class="brand-sub">Pizza House</span>
+        <span class="brand-tag">Home of the Curry Pizza!</span>
+      </button>
+
+      <nav aria-label="Primary Navigation">
+        <ul class="nav-links">
+          <li><button type="button" class="nav-btn active" data-page="home" aria-current="page">Home</button></li>
+          <li><button type="button" class="nav-btn" data-page="menu">Menu</button></li>
+          <li><button type="button" class="nav-btn" data-page="catering">Catering</button></li>
+          <li><button type="button" class="nav-btn" data-page="gift-cards">Gift Cards</button></li>
+          <li><button type="button" class="nav-btn" data-page="contact">Contact</button></li>
+        </ul>
+      </nav>
+
+      <button type="button" class="bag-btn" id="bagBtn" aria-haspopup="dialog" aria-controls="bagDrawer">
+        Bag <span id="bagCount">0</span>
+      </button>
+    </div>
+  </header>
+
+  <!-- HOME VIEW -->
+  <section class="page-view active" id="page-home">
+    <div class="hero">
+      <div>
+        <h1>Welcome to Bay Area Pizza House</h1>
+        <p>Casual eatery where comfort meets culinary creativity — bold Indian-fusion curry pizzas and classic favorites.</p>
+        <button type="button" class="btn-white" data-page="menu">View Full Menu</button>
+      </div>
+    </div>
+
+    <main class="wrap">
+      <div class="split-grid">
+        <div>
+          <h2>Let Us Cater Your Event</h2>
+          <p style="margin: 12px 0 18px; color: var(--text-muted);">From office lunches to family celebrations, bring bold Indian-fusion pizzas and fresh sides to your next gathering.</p>
+          <button type="button" class="btn-green" data-page="catering">Explore Catering</button>
+        </div>
+        <img class="split-photo" src="pizza06.jpg" alt="Catering pizzas" />
+      </div>
+
+      <div class="feature-grid">
+        <article class="feature-tile">
+          <img src="pizza07.jpg" alt="Signature Pizzas" />
+          <div class="feature-overlay">
+            <h2>Signature Pizzas</h2>
+            <p>Hand-tossed Indian &amp; Italian fusion creations.</p>
+            <button type="button" class="btn-white" data-page="menu">View Menu</button>
+          </div>
+        </article>
+
+        <article class="feature-tile">
+          <img src="pizza05.jpg" alt="Gift Cards" />
+          <div class="feature-overlay">
+            <h2>Gift Cards</h2>
+            <p>Share Bay Area Pizza House with friends and family.</p>
+            <button type="button" class="btn-white" data-page="gift-cards">Buy Gift Card</button>
+          </div>
+        </article>
+      </div>
+
+      <div class="split-grid" style="margin-top: 40px;">
+        <div>
+          <h2>Connect With Us</h2>
+          <p style="margin: 12px 0 18px; color: var(--text-muted);"></p>
+          <button type="button" class="btn-green" data-page="contact">Contact &amp; Hours</button>
+        </div>
+        <img class="split-photo" src="pizza04.jpg" alt="Bay Area Pizza House" />
+      </div>
+    </main>
+  </section>
+
+  <!-- MENU VIEW -->
+  <section class="page-view" id="page-menu">
+    <div class="banner">
+      <h1>Our Menu</h1>
+      <p>Freshly baked Indian-fusion curry pizzas, classic pies, and sides.</p>
+    </div>
+    <main class="wrap">
+      <div class="menu-toolbar">
+        <div class="filter-pills" role="group" aria-label="Filter menu by category">
+          <button type="button" class="filter-pill active" data-cat="all">All Items</button>
+          <button type="button" class="filter-pill" data-cat="curry">Curry Pizzas</button>
+          <button type="button" class="filter-pill" data-cat="classic">Classic Pizzas</button>
+        </div>
+        <label for="menuSearch" class="sr-only">Search menu items</label>
+        <input type="search" id="menuSearch" class="menu-search" placeholder="Search pizzas or toppings..." />
+      </div>
+
+      <div data-section="curry">
+        <h2 class="cat-title">Signature Curry Pizzas</h2>
+        <div class="menu-grid">
+          <article class="menu-card" data-name="Butter Chicken Pizza" data-price="18.99">
+            <img src="pizza04.jpg" alt="Butter Chicken Pizza" />
+            <div class="info">
+              <div>
+                <h3>Butter Chicken Pizza</h3>
+                <p>Creamy tomato butter sauce, spiced grilled chicken, mozzarella, red onions, and fresh cilantro.</p>
+              </div>
+              <div class="price-row"><span>$18.99</span><button type="button" class="add-btn">Add to Bag</button></div>
+            </div>
+          </article>
+          <article class="menu-card" data-name="Tandoori Paneer Pizza" data-price="17.99">
+            <img src="pizza06.jpg" alt="Tandoori Paneer Pizza" />
+            <div class="info">
+              <div>
+                <h3>Tandoori Paneer Pizza</h3>
+                <p>House tandoori sauce, marinated paneer, bell peppers, red onions, and green chilies.</p>
+              </div>
+              <div class="price-row"><span>$17.99</span><button type="button" class="add-btn">Add to Bag</button></div>
+            </div>
+          </article>
+          <article class="menu-card" data-name="Shahi Veggie Delight" data-price="16.99">
+            <img src="pizza07.jpg" alt="Shahi Veggie Delight" />
+            <div class="info">
+              <div>
+                <h3>Shahi Veggie Delight</h3>
+                <p>Creamy curry base topped with mushrooms, olives, spinach, jalapeños, and mozzarella.</p>
+              </div>
+              <div class="price-row"><span>$16.99</span><button type="button" class="add-btn">Add to Bag</button></div>
+            </div>
+          </article>
+        </div>
+      </div>
+
+      <div data-section="classic">
+        <h2 class="cat-title">Classic Pizzas</h2>
+        <div class="menu-grid">
+          <article class="menu-card" data-name="Classic Margherita" data-price="15.49">
+            <img src="pizza07.jpg" alt="Margherita Pizza" />
+            <div class="info">
+              <div>
+                <h3>Classic Margherita</h3>
+                <p>Zesty marinara, fresh mozzarella, sliced tomatoes, and aromatic basil leaves.</p>
+              </div>
+              <div class="price-row"><span>$15.49</span><button type="button" class="add-btn">Add to Bag</button></div>
+            </div>
+          </article>
+          <article class="menu-card" data-name="All-American Pepperoni" data-price="16.49">
+            <img src="pizza04.jpg" alt="Pepperoni Classic" />
+            <div class="info">
+              <div>
+                <h3>All-American Pepperoni</h3>
+                <p>Loaded with crispy pepperoni and melted mozzarella on our signature crust.</p>
+              </div>
+              <div class="price-row"><span>$16.49</span><button type="button" class="add-btn">Add to Bag</button></div>
+            </div>
+          </article>
+        </div>
+      </div>
+
+      <p class="empty-menu" id="emptyMenuMsg" hidden>No pizzas match your filter. Try clearing the search.</p>
+    </main>
+  </section>
+
+  <!-- CATERING VIEW -->
+  <section class="page-view" id="page-catering">
+    <div class="banner catering-bg">
+      <h1>Catering Services</h1>
+      <p>Bold Indian-fusion pizzas for offices, birthdays, weddings, and community events.</p>
+    </div>
+    <main class="wrap">
+      <div class="pkg-grid">
+        <div class="pkg-card">
+          <h3>Office Lunch Package</h3>
+          <p><strong>Serves 15–20 guests • $189</strong></p>
+          <ul>
+            <li>5 Large Pizzas (mix of Curry &amp; Classic)</li>
+            <li>2 Party-Size Salads</li>
+            <li>Plates, napkins &amp; utensils included</li>
+          </ul>
+        </div>
+        <div class="pkg-card">
+          <h3>Family Celebration Pack</h3>
+          <p><strong>Serves 25–35 guests • $299</strong></p>
+          <ul>
+            <li>8 Large Pizzas</li>
+            <li>3 Orders of Garlic Breadsticks</li>
+            <li>20 Assorted Canned Drinks</li>
+          </ul>
+        </div>
+        <div class="pkg-card">
+          <h3>Grand Event Buffet</h3>
+          <p><strong>Serves 50+ guests • Custom Quote</strong></p>
+          <ul>
+            <li>15+ Large Pizzas</li>
+            <li>Custom vegetarian &amp; vegan options</li>
+            <li>Delivery &amp; setup available</li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="box-form" style="max-width: 640px; margin: 0 auto;">
+        <h2 style="margin-bottom: 14px; text-align: center;">Request a Catering Quote</h2>
+        <form id="cateringForm">
+          <label for="catName" class="sr-only">Your Name</label>
+          <input id="catName" type="text" placeholder="Your Name *" required />
+          <label for="catEmail" class="sr-only">Email Address</label>
+          <input id="catEmail" type="email" placeholder="Email Address *" required />
+          <label for="catPhone" class="sr-only">Phone Number</label>
+          <input id="catPhone" type="tel" placeholder="Phone Number *" required />
+          <label for="catDate" class="sr-only">Event Date</label>
+          <input id="catDate" type="date" required />
+          <label for="catGuests" class="sr-only">Estimated Guest Count</label>
+          <input id="catGuests" type="number" placeholder="Estimated Guest Count *" min="10" required />
+          <label for="catNotes" class="sr-only">Event Details</label>
+          <textarea id="catNotes" rows="4" placeholder="Tell us about your event or preferred pizza flavors..."></textarea>
+          <button type="submit" class="btn-green" style="width: 100%;">Submit Request</button>
+          <div class="status-msg" id="caterStatus" role="status"></div>
+        </form>
+      </div>
+    </main>
+  </section>
+
+  <!-- GIFT CARDS VIEW -->
+  <section class="page-view" id="page-gift-cards">
+    <div class="banner">
+      <h1>Gift Cards</h1>
+      <p>Send an eGift Card for dine-in, takeout, and catering.</p>
+    </div>
+    <main class="wrap two-col">
+      <div class="gift-preview">
+        <img src="pizza05.jpg" alt="Bay Area Pizza House Gift Card" />
+        <h2 style="color: var(--brand-green);">eGift Card</h2>
+        <p style="font-size: 28px; font-weight: 800; margin-top: 6px;" id="cardVal">$25</p>
+        <p style="color: var(--text-muted); font-size: 14px;">Valid for dine-in, takeout, and catering orders.</p>
+      </div>
+
+      <div class="box-form">
+        <h2 style="margin-bottom: 6px;">Give the Gift of Pizza</h2>
+        <p style="color: var(--text-muted); font-size: 14px;">Select an amount and enter recipient details.</p>
+        <div class="amounts">
+          <button type="button" class="amt-btn selected" data-val="25">$25</button>
+          <button type="button" class="amt-btn" data-val="50">$50</button>
+          <button type="button" class="amt-btn" data-val="75">$75</button>
+          <button type="button" class="amt-btn" data-val="100">$100</button>
+          <label for="customAmt" class="sr-only">Custom gift card amount</label>
+          <input type="number" id="customAmt" class="custom-amt" min="10" max="500" placeholder="Custom $" />
+        </div>
+        <form id="giftForm">
+          <label for="giftName" class="sr-only">Recipient Name</label>
+          <input id="giftName" type="text" placeholder="Recipient Name *" required />
+          <label for="giftEmail" class="sr-only">Recipient Email</label>
+          <input id="giftEmail" type="email" placeholder="Recipient Email *" required />
+          <label for="giftMsg" class="sr-only">Short Message</label>
+          <input id="giftMsg" type="text" placeholder="Short Message (optional)" />
+          <button type="submit" class="btn-green" style="width: 100%;">Order Gift Card</button>
+          <div class="status-msg" id="giftStatus" role="status"></div>
+        </form>
+      </div>
+    </main>
+  </section>
+
+  <!-- CONTACT VIEW -->
+  <section class="page-view" id="page-contact">
+    <div class="banner">
+      <h1>Contact Us</h1>
+      <p>Send us a message.</p>
+    </div>
+    <main class="wrap two-col">
+      <div class="box-form">
+        <h2 style="color: var(--brand-green); margin-bottom: 12px;">Hours</h2>
+        <p style="margin-bottom: 10px;"><strong>Address:</strong><br /></p>
+        <p style="margin-bottom: 10px;"><strong>Phone:</strong><br /></p>
+        <p style="margin-bottom: 14px;"><strong>Hours:</strong><br />Monday – Sunday: 11:00 AM – 10:00 PM</p>
+        <img src="pizza07.jpg" alt="Bay Area Pizza House" style="width: 100%; height: 200px; object-fit: cover; border-radius: 10px;" />
+      </div>
+
+      <div class="box-form">
+        <h2 style="margin-bottom: 12px;">Send Us a Message</h2>
+        <form id="contactForm">
+          <label for="contactName" class="sr-only">Your Name</label>
+          <input id="contactName" type="text" placeholder="Your Name *" required />
+          <label for="contactEmail" class="sr-only">Email Address</label>
+          <input id="contactEmail" type="email" placeholder="Email Address *" required />
+          <label for="contactPhone" class="sr-only">Phone Number</label>
+          <input id="contactPhone" type="tel" placeholder="Phone Number" />
+          <label for="contactMsg" class="sr-only">Message</label>
+          <textarea id="contactMsg" rows="5" placeholder="How can we help you? *" required></textarea>
+          <button type="submit" class="btn-green" style="width: 100%;">Send Message</button>
+          <div class="status-msg" id="contactStatus" role="status"></div>
+        </form>
+      </div>
+    </main>
+  </section>
+
+  <!-- BAG DRAWER -->
+  <div class="drawer-backdrop" id="drawerBackdrop"></div>
+  <aside class="bag-drawer" id="bagDrawer" role="dialog" aria-modal="true" aria-labelledby="drawerTitle">
+    <div class="drawer-header">
+      <h2 id="drawerTitle" style="font-size: 20px; color: var(--brand-green);">Your Order Bag</h2>
+      <button type="button" class="drawer-close" id="closeDrawer">Close</button>
+    </div>
+    <div class="drawer-body" id="bagItems">
+      <p style="color: var(--text-muted);">Your bag is empty. Add a pizza from the menu to get started.</p>
+    </div>
+    <div class="drawer-footer">
+      <div style="display: flex; justify-content: space-between; font-weight: 700; font-size: 17px; margin-bottom: 12px;">
+        <span>Subtotal</span>
+        <span id="bagSubtotal">$0.00</span>
+      </div>
+      <button type="button" class="btn-green" id="checkoutBtn" style="width: 100%;">Place Demo Takeout Order</button>
+      <div class="status-msg" id="bagStatus" role="status"></div>
+    </div>
+  </aside>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <footer>
+    <p></p>
+    <p style="margin-top: 10px;">
+      <button type="button" data-page="home">Home</button>
+      <button type="button" data-page="menu">Menu</button>
+      <button type="button" data-page="catering">Catering</button>
+      <button type="button" data-page="gift-cards">Gift Cards</button>
+      <button type="button" data-page="contact">Contact</button>
+    </p>
+  </footer>
+
+  <script>
+    const validPages = ["home", "menu", "catering", "gift-cards", "contact"];
+
+    function showPage(pageId, updateHash = true) {
+      const targetId = validPages.includes(pageId) ? pageId : "home";
+      document.querySelectorAll(".page-view").forEach(sec => sec.classList.remove("active"));
+      const target = document.getElementById("page-" + targetId);
+      if (target) target.classList.add("active");
+
+      document.querySelectorAll(".nav-btn").forEach(btn => {
+        const isActive = btn.dataset.page === targetId;
+        btn.classList.toggle("active", isActive);
+        if (isActive) btn.setAttribute("aria-current", "page");
+        else btn.removeAttribute("aria-current");
+      });
+
+      if (updateHash) history.replaceState(null, "", "#" + targetId);
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+
+    document.querySelectorAll("[data-page]").forEach(el => {
+      el.addEventListener("click", () => showPage(el.dataset.page));
+    });
+
+    window.addEventListener("hashchange", () => {
+      showPage(location.hash.replace("#", ""), false);
+    });
+
+    if (location.hash) {
+      showPage(location.hash.replace("#", ""), false);
+    }
+
+    // Toast helper
+    const toast = document.getElementById("toast");
+    let toastTimer;
+    function showToast(msg) {
+      toast.textContent = msg;
+      toast.classList.add("show");
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => toast.classList.remove("show"), 1800);
+    }
+
+    // Menu Filtering & Search
+    let activeCategory = "all";
+    const menuSearch = document.getElementById("menuSearch");
+    const emptyMenuMsg = document.getElementById("emptyMenuMsg");
+
+    function filterMenu() {
+      const q = menuSearch.value.trim().toLowerCase();
+      let visibleCount = 0;
+
+      document.querySelectorAll("[data-section]").forEach(section => {
+        const cat = section.dataset.section;
+        const catMatch = activeCategory === "all" || activeCategory === cat;
+        let sectionVisible = 0;
+
+        section.querySelectorAll(".menu-card").forEach(card => {
+          const text = card.textContent.toLowerCase();
+          const show = catMatch && (!q || text.includes(q));
+          card.style.display = show ? "" : "none";
+          if (show) {
+            sectionVisible += 1;
+            visibleCount += 1;
+          }
+        });
+
+        section.style.display = sectionVisible > 0 ? "" : "none";
+      });
+
+      emptyMenuMsg.hidden = visibleCount > 0;
+    }
+
+    document.querySelectorAll(".filter-pill").forEach(pill => {
+      pill.addEventListener("click", () => {
+        document.querySelectorAll(".filter-pill").forEach(p => p.classList.remove("active"));
+        pill.classList.add("active");
+        activeCategory = pill.dataset.cat;
+        filterMenu();
+      });
+    });
+
+    menuSearch.addEventListener("input", filterMenu);
+
+    // Bag State & Drawer
+    const bag = new Map();
+    const bagCountEl = document.getElementById("bagCount");
+    const bagItemsEl = document.getElementById("bagItems");
+    const bagSubtotalEl = document.getElementById("bagSubtotal");
+    const bagStatusEl = document.getElementById("bagStatus");
+    const bagDrawer = document.getElementById("bagDrawer");
+    const drawerBackdrop = document.getElementById("drawerBackdrop");
+
+    function openDrawer() {
+      bagDrawer.classList.add("open");
+      drawerBackdrop.classList.add("open");
+      document.getElementById("closeDrawer").focus();
+    }
+
+    function closeDrawer() {
+      bagDrawer.classList.remove("open");
+      drawerBackdrop.classList.remove("open");
+      document.getElementById("bagBtn").focus();
+    }
+
+    document.getElementById("bagBtn").addEventListener("click", openDrawer);
+    document.getElementById("closeDrawer").addEventListener("click", closeDrawer);
+    drawerBackdrop.addEventListener("click", closeDrawer);
+    document.addEventListener("keydown", e => {
+      if (e.key === "Escape" && bagDrawer.classList.contains("open")) closeDrawer();
+    });
+
+    function renderBag() {
+      let totalQty = 0;
+      let subtotal = 0;
+
+      if (bag.size === 0) {
+        bagItemsEl.innerHTML = '<p style="color: var(--text-muted);">Your bag is empty. Add a pizza from the menu to get started.</p>';
+      } else {
+        bagItemsEl.innerHTML = "";
+        bag.forEach((item, name) => {
+          totalQty += item.qty;
+          subtotal += item.qty * item.price;
+
+          const row = document.createElement("div");
+          row.className = "bag-item";
+          row.innerHTML = `
+            <div>
+              <div style="font-weight: 700;">${name}</div>
+              <div style="font-size: 13px; color: var(--text-muted);">$${(item.price * item.qty).toFixed(2)}</div>
+              <div class="qty-controls">
+                <button type="button" class="qty-btn" data-action="dec" aria-label="Decrease ${name}">−</button>
+                <span style="min-width: 20px; text-align: center; font-weight: 600;">${item.qty}</span>
+                <button type="button" class="qty-btn" data-action="inc" aria-label="Increase ${name}">+</button>
+              </div>
+            </div>
+            <button type="button" class="drawer-close" data-action="remove">Remove</button>
+          `;
+
+          row.querySelector('[data-action="dec"]').addEventListener("click", () => {
+            if (item.qty > 1) item.qty -= 1;
+            else bag.delete(name);
+            renderBag();
+          });
+          row.querySelector('[data-action="inc"]').addEventListener("click", () => {
+            item.qty += 1;
+            renderBag();
+          });
+          row.querySelector('[data-action="remove"]').addEventListener("click", () => {
+            bag.delete(name);
+            renderBag();
+          });
+
+          bagItemsEl.appendChild(row);
+        });
+      }
+
+      bagCountEl.textContent = String(totalQty);
+      bagSubtotalEl.textContent = "$" + subtotal.toFixed(2);
+    }
+
+    document.querySelectorAll(".menu-card .add-btn").forEach(btn => {
+      btn.addEventListener("click", e => {
+        e.stopPropagation();
+        const card = btn.closest(".menu-card");
+        const name = card.dataset.name;
+        const price = parseFloat(card.dataset.price);
+        const existing = bag.get(name);
+        bag.set(name, { name, price, qty: existing ? existing.qty + 1 : 1 });
+        bagStatusEl.textContent = "";
+        renderBag();
+        showToast(`Added ${name} to bag`);
+      });
+    });
+
+    document.getElementById("checkoutBtn").addEventListener("click", () => {
+      if (bag.size === 0) {
+        bagStatusEl.textContent = "Add at least one item before placing an order.";
+        return;
+      }
+      bag.clear();
+      renderBag();
+      bagStatusEl.textContent = "Demo order placed!";
+    });
+
+    // Gift Cards
+    const cardVal = document.getElementById("cardVal");
+    const customAmt = document.getElementById("customAmt");
+    let selectedGiftAmount = 25;
+
+    document.querySelectorAll(".amt-btn").forEach(btn => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll(".amt-btn").forEach(b => b.classList.remove("selected"));
+        btn.classList.add("selected");
+        customAmt.value = "";
+        selectedGiftAmount = Number(btn.dataset.val);
+        cardVal.textContent = `$${selectedGiftAmount}`;
+      });
+    });
+
+    customAmt.addEventListener("input", () => {
+      const val = Number(customAmt.value);
+      if (val >= 10) {
+        document.querySelectorAll(".amt-btn").forEach(b => b.classList.remove("selected"));
+        selectedGiftAmount = val;
+        cardVal.textContent = `$${val}`;
+      }
+    });
+
+    // Forms
+    document.getElementById("cateringForm").addEventListener("submit", e => {
+      e.preventDefault();
+      document.getElementById("caterStatus").textContent = "Thank you! Our catering team will contact you shortly.";
+      e.target.reset();
+    });
+
+    document.getElementById("giftForm").addEventListener("submit", e => {
+      e.preventDefault();
+      document.getElementById("giftStatus").textContent = `Gift card order for $${selectedGiftAmount} submitted!`;
+      e.target.reset();
+    });
+
+    document.getElementById("contactForm").addEventListener("submit", e => {
+      e.preventDefault();
+      document.getElementById("contactStatus").textContent = "Message sent! We'll get back to you soon.";
+      e.target.reset();
+    });
+  </script>
+</body>
+</html>
